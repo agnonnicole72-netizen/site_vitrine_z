@@ -1,28 +1,34 @@
-@import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Playwrite+NZ+Guides&display=swap');
+/*
+ * Only the shadcn/ui components in use are scanned: the others would triple the CSS of the page.
+ * Add a component to this list when you start using it.
+ */
+@import "tailwindcss" source(none);
+@source "./**/*.tsx";
+@source "../components/*.tsx";
+@source "../components/ui/{button,form,input,label,radio-group,select,textarea}.tsx";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: #062b45;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --popover-foreground: #062b45;
+  --primary: #0074bd;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --muted-foreground: #5b7080;
+  --accent: #dcedf8;
+  --accent-foreground: #062b45;
+  --destructive: #c0261c;
   --destructive-foreground: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --input: #8fa6b5;
+  --ring: #0074bd;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -74,6 +80,16 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
+@theme {
+  --color-bleu: #0074bd;
+  --color-ciel: #dcedf8;
+  --color-azur: #9fd0ee;
+  --color-nuit: #062b45;
+  --color-soleil: #ffbe2e;
+  --color-texte: #3f5566;
+  --color-trait: #c5d5e0;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -99,10 +115,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -123,15 +139,97 @@
   }
 }
 
-@keyframes marqueeSlow {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
-.animate-marquee-slow {
-  animation: marqueeSlow 6s linear infinite;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-bleu);
+    outline-offset: 3px;
+  }
+  .fond-fonce :focus-visible {
+    outline-color: var(--color-soleil);
+  }
+}
+
+@utility titre {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/* Photos are cut as a staircase, echoing the "pas à pas" tagline */
+@utility marches-montantes {
+  clip-path: url(#marches-montantes);
+}
+
+@utility marches-descendantes {
+  clip-path: url(#marches-descendantes);
+}
+
+@keyframes pas {
+  from { transform: translateX(var(--recul)); }
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(40px); }
+}
+
+@keyframes marche {
+  from { transform: translateY(70%); }
+}
+
+@keyframes menu {
+  from { opacity: 0; transform: translateY(-12px); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Transform only: fading the headline would delay the largest contentful paint */
+  .pas {
+    animation: pas 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.25s ease-out, content-visibility 0.25s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+  .menu-mobile:not([hidden]) {
+    animation: menu 0.2s ease-out;
+  }
+
+  /*
+   * Scroll-driven in CSS, so no script; unsupported browsers simply show the content.
+   * An overflow-hidden ancestor would capture the timeline: use overflow-clip instead.
+   */
+  @supports (animation-timeline: view()) {
+    .apparition {
+      animation: apparition linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+    @media (min-width: 64rem) {
+      .escalier {
+        view-timeline: --escalier block;
+        overflow-y: clip;
+      }
+      .marche {
+        animation: marche ease-out both;
+        animation-timeline: --escalier;
+        animation-range: entry 0% entry 34%;
+      }
+      .marche:nth-child(2) { animation-range: entry 8% entry 42%; }
+      .marche:nth-child(3) { animation-range: entry 16% entry 50%; }
+      .marche:nth-child(4) { animation-range: entry 24% entry 58%; }
+    }
+  }
 }

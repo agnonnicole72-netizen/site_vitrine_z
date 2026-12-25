@@ -1,52 +1,33 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  ArrowRight,
-  ShieldCheck,
-  TrendingUp,
-  BookOpen,
-  Building2,
-  CheckCircle,
-} from "lucide-react";
-import Link from "next/link";
+import { Suspense } from "react"
+import type { Metadata } from "next"
+import DonneesStructurees from "@/components/donnees-structurees"
+import Accueil from "@/components/accueil"
+import About from "@/components/About"
+import Services from "@/components/services"
+import Resultats from "@/components/resultats"
+import Formations from "@/components/formations"
+import Profils from "@/components/profils"
+import Engagements from "@/components/engagements"
+import Questions from "@/components/questions"
+import Contact from "@/components/contact"
+import { DemandeProvider } from "@/components/demande"
+
+export const metadata: Metadata = { alternates: { canonical: "/" } }
 
 export default function HomePage() {
   return (
-    <div className="bg-white">
-      {/* 1. Accueil : Hero, Pourcentages, Contexte du marché & Réponse appropriée */}
-      <section id="accueil" className="scroll-mt-20">
-        {/* Contenu Accueil */}
-      </section>
-
-      {/* 2. Services financiers & Éducation financière */}
-      <section id="about" className="scroll-mt-20">
-        {/* Contenu Services */}
-      </section>
-
-      {/* 2. Services financiers & Éducation financière */}
-      <section id="services" className="scroll-mt-20">
-        {/* Contenu Services */}
-      </section>
-
-      {/* 3. Formations */}
-      <section id="formations" className="scroll-mt-20">
-        {/* Contenu Formations */}
-      </section>
-
-      {/* 4. Activités réalisées (SENOP, SANOPIF), Notre impact & Perspectives en cours */}
-      <section id="impact" className="scroll-mt-20">
-        {/* Contenu Réalisations & Impact */}
-      </section>
-
-      {/* 5. Partenaires (Ils nous accompagnent) */}
-      <section id="partenaires" className="scroll-mt-20">
-        {/* Contenu Partenaires */}
-      </section>
-
-      {/* 6. À propos (Biographie du gérant) */}
-      <section id="apropos" className="scroll-mt-20">
-        {/* Contenu À propos */}
-      </section>
-    </div>
-  );
+    /* Each Suspense boundary hydrates on its own, which keeps the main thread responsive */
+    <DemandeProvider>
+      <DonneesStructurees />
+      <Accueil />
+      <Suspense><Services /></Suspense>
+      <Suspense><About /></Suspense>
+      <Suspense><Resultats /></Suspense>
+      <Suspense><Formations /></Suspense>
+      <Suspense><Profils /></Suspense>
+      <Suspense><Engagements /></Suspense>
+      <Suspense><Questions /></Suspense>
+      <Suspense><Contact /></Suspense>
+    </DemandeProvider>
+  )
 }
